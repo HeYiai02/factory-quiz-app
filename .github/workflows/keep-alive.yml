@@ -2,16 +2,28 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # 每隔 3 天的 UTC 02:00（北京时间 10:00）自动执行一次
     - cron: '0 2 */3 * *'
-  # 允许在 GitHub 网页端手动点击测试运行
   workflow_dispatch:
+
+# 赋予工作流写入仓库的权限
+permissions:
+  contents: write
 
 jobs:
   ping-database:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Ping Questions API
         run: |
-          # ⚠️ 请将下方网址替换为你实际的 Cloudflare Pages 域名
+          # ⚠️ 请替换为你的实际域名
           curl -f -s -o /dev/null -w "HTTP Status: %{http_code}\n" https://factory-quiz-app.pages.dev/api/questions
+
+      - name: Reset 60-day inactivity timer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keep-alive ping"
+          git push
