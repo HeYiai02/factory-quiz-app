@@ -1,0 +1,17 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # 每隔 3 天的 UTC 02:00（北京时间 10:00）自动执行一次
+    - cron: '0 2 */3 * *'
+  # 允许在 GitHub 网页端手动点击测试运行
+  workflow_dispatch:
+
+jobs:
+  ping-database:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Questions API
+        run: |
+          # ⚠️ 请将下方网址替换为你实际的 Cloudflare Pages 域名
+          curl -f -s -o /dev/null -w "HTTP Status: %{http_code}\n" https://factory-quiz-app.pages.dev/api/questions
